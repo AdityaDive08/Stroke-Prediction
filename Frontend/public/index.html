@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stroke Prediction</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Stroke Risk Prediction</h1>
+    <form id="strokeForm">
+      <div class="form-group">
+        <label>Gender</label>
+        <select name="gender" required>
+          <option value="">Select</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" name="age" min="1" required />
+      </div>
+
+      <div class="form-group">
+        <label>Hypertension</label>
+        <select name="hypertension" required>
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Heart Disease</label>
+        <select name="heart_disease" required>
+          <option value="0">No</option>
+          <option value="1">Yes</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Ever Married</label>
+        <select name="ever_married" required>
+          <option value="">Select</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Work Type</label>
+        <select name="work_type" required>
+          <option value="">Select</option>
+          <option value="Private">Private</option>
+          <option value="Self-employed">Self-employed</option>
+          <option value="Govt_job">Govt Job</option>
+          <option value="children">Children</option>
+          <option value="Never_worked">Never Worked</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Residence Type</label>
+        <select name="Residence_type" required>
+          <option value="Urban">Urban</option>
+          <option value="Rural">Rural</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Average Glucose Level</label>
+        <input type="number" name="avg_glucose_level" step="0.01" required />
+      </div>
+
+      <div class="form-group">
+        <label>BMI</label>
+        <input type="number" name="bmi" step="0.1" required />
+      </div>
+
+      <div class="form-group">
+        <label>Smoking Status</label>
+        <select name="smoking_status" required>
+          <option value="">Select</option>
+          <option value="formerly smoked">Formerly Smoked</option>
+          <option value="never smoked">Never Smoked</option>
+          <option value="smokes">Smokes</option>
+          <option value="Unknown">Unknown</option>
+        </select>
+      </div>
+
+      <button type="submit">Predict Stroke</button>
+    </form>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    document.getElementById("strokeForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+      
+      // Convert numerical fields correctly
+      data.age = parseFloat(data.age);
+      data.avg_glucose_level = parseFloat(data.avg_glucose_level);
+      data.bmi = parseFloat(data.bmi);
+      data.hypertension = parseInt(data.hypertension);
+      data.heart_disease = parseInt(data.heart_disease);
+
+      fetch("http://127.0.0.1:5000/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      })
+        .then(res => res.json())
+        .then(result => {
+          document.getElementById("result").innerText =
+            result.stroke === 1 ? "⚠️ High Stroke Risk" : "✅ Low Stroke Risk";
+        })
+        .catch(err => {
+          document.getElementById("result").innerText = "Error predicting stroke.";
+          console.error(err);
+        });
+    });
+  </script>
+</body>
+</html>
